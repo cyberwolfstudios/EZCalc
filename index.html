@@ -79,6 +79,12 @@
 
     
     <body class="bg-slate-950 text-slate-100 font-sans h-full flex flex-col justify-between select-none antialiased overflow-x-hidden p-0 m-0">
+<div id="global-banner" style="display:none; width:100%; box-sizing:border-box; padding:6px 32px 6px 12px; background:rgba(15, 23, 42, 0.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-bottom:1px solid rgba(255, 255, 255, 0.12); color:#f8fafc; font-family:monospace, sans-serif; font-size:13px; text-align:center; position:relative; z-index:9999;">
+  <strong style="color:#38bdf8; margin-right:6px;">cyber [OWNER]:</strong>
+  <span id="global-banner-text"></span>
+  <a id="global-banner-link" href="#" style="display:none; margin-left:8px; color:#38bdf8; text-decoration:underline;"></a>
+  <button id="global-banner-close" aria-label="Close banner" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer; line-height:1;">&times;</button>
+</div>
 
     <!-- Header Navigation -->
     <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800/80 px-4 py-2.5 flex items-center justify-between shrink-0 z-50">
@@ -913,6 +919,40 @@
 
             initSupabase();
         };
-    </script>
-</body>
+ </script>
+<script>
+  async function initGlobalBanner() {
+    const banner = document.getElementById('global-banner');
+    if (!banner) return;
+
+    const { data, error } = await supabase
+      .from('site_banner')
+      .select('*')
+      .eq('id', 1)
+      .single();
+
+    if (error || !data || !data.is_active || !data.message) return;
+    if (sessionStorage.getItem('dismissed_banner') === data.updated_at) return;
+
+    document.getElementById('global-banner-text').textContent = data.message;
+
+    const link = document.getElementById('global-banner-link');
+    if (data.link_url && data.link_text) {
+      link.href = data.link_url;
+      link.textContent = data.link_text;
+      link.style.display = 'inline';
+    }
+
+    document.getElementById('global-banner-close').onclick = () => {
+      banner.style.display = 'none';
+      sessionStorage.setItem('dismissed_banner', data.updated_at);
+    };
+
+    banner.style.display = 'block';
+  }
+
+  initGlobalBanner();
+</script>
+
+    </body>
 </html>
