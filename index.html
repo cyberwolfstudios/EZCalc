@@ -977,5 +977,51 @@
             initSupabase();
         };
     </script>
-</body>
+<script>
+  async function initGlobalBanner() {
+    const banner = document.getElementById('global-banner');
+    if (!banner) return;
+
+    const { data, error } = await supabase
+      .from('site_banner')
+      .select('*')
+      .eq('id', 1)
+      .single();
+
+    if (error || !data || !data.is_active || !data.message) return;
+    if (sessionStorage.getItem('dismissed_banner') === data.updated_at) return;
+
+    const colors = {
+      info: { bg: '#2563eb', text: '#ffffff' },
+      warning: { bg: '#f59e0b', text: '#111827' },
+      alert: { bg: '#dc2626', text: '#ffffff' }
+    };
+    const theme = colors[data.banner_type] || colors.info;
+
+    banner.style.backgroundColor = theme.bg;
+    banner.style.color = theme.text;
+    document.getElementById('global-banner-text').textContent = data.message;
+
+    const link = document.getElementById('global-banner-link');
+    if (data.link_url && data.link_text) {
+      link.href = data.link_url;
+      link.textContent = data.link_text;
+      link.style.color = theme.text;
+      link.style.display = 'inline';
+    }
+
+    const closeBtn = document.getElementById('global-banner-close');
+    closeBtn.style.color = theme.text;
+    closeBtn.onclick = () => {
+      banner.style.display = 'none';
+      sessionStorage.setItem('dismissed_banner', data.updated_at);
+    };
+
+    banner.style.display = 'block';
+  }
+
+  initGlobalBanner();
+</script>
+
+    </body>
 </html>
