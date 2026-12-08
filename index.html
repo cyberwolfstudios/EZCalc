@@ -75,43 +75,7 @@
     </style>
 
 </head>
-<script>
-  (function() {
-    const ENTRY_PAGE = 'https://cyberwolfstudios.github.io/EZCalc/Check/'; // Your check-in page
-    const SUPABASE_URL = 'https://xmxnppupmtofwjvgjara.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_b9IiE03qTniZhJn28oGmFA_0kNeF7WP';
 
-    const visitorName = localStorage.getItem('visitor_name');
-    const deviceId = localStorage.getItem('device_id') || 'unknown';
-
-    // Bounce them back to the name entry page if they haven't checked in yet
-    if (!visitorName) {
-      window.location.replace(ENTRY_PAGE);
-      return;
-    }
-
-    const payload = {
-      visitor_name: visitorName,
-      device_id: deviceId,
-      page_path: window.location.pathname,
-      device_info: navigator.userAgent,
-      screen_size: `${window.screen.width}x${window.screen.height}`,
-      referrer: document.referrer || 'direct'
-    };
-
-    fetch(`${SUPABASE_URL}/rest/v1/page_visits`, {
-      method: 'POST',
-      keepalive: true,
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  })();
-</script>
 
     
     <body class="bg-slate-950 text-slate-100 font-sans h-full flex flex-col justify-between select-none antialiased overflow-x-hidden p-0 m-0">
