@@ -922,51 +922,22 @@
             initSupabase();
         };
  </script>
-<script>
-  async function initGlobalBanner() {
-    const banner = document.getElementById('global-banner');
-    if (!banner) return;
 
-    const { data, error } = await supabase
-      .from('site_banner')
-      .select('*')
-      .eq('id', 1)
-      .single();
+<!-- 1. Load Supabase -->
+<script src="https://jsdelivr.net"></script>
 
-    if (error || !data || !data.is_active || !data.message) return;
-    if (sessionStorage.getItem('dismissed_banner') === data.updated_at) return;
-
-    document.getElementById('global-banner-text').textContent = data.message;
-
-    const link = document.getElementById('global-banner-link');
-    if (data.link_url && data.link_text) {
-      link.href = data.link_url;
-      link.textContent = data.link_text;
-      link.style.display = 'inline';
-    }
-
-    document.getElementById('global-banner-close').onclick = () => {
-      banner.style.display = 'none';
-      sessionStorage.setItem('dismissed_banner', data.updated_at);
-    };
-
-    banner.style.display = 'block';
-  }
-
-  initGlobalBanner();
-<div id="cyber-msg-controls"></div>
+<!-- 2. Global Live Popup + Password-Protected Broadcast Controls -->
 <script>
 (() => {
-  const sb = window.supabaseClient || window._supabase || (typeof supabase !== 'undefined' && supabase.channel ? supabase : null);
-  if (!sb) {
-    console.error('Cyber Msg: Place this script BELOW your Supabase createClient code.');
-    return;
-  }
-
+  // 👇 REPLACE THESE TWO VALUES WITH YOUR PROJECT DETAILS 👇
+  const SUPABASE_URL = 'https://xmxnppupmtofwjvgjara.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_b9IiE03qTniZhJn28oGmFA_0kNeF7WP';
   const PASS = '21972197Cl@';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const channel = sb.channel('global-msg');
 
-  // 1. Show/hide the single popup for everyone
+  // Show/hide the single popup on everyone's screen
   channel
     .on('broadcast', { event: 'show_msg' }, ({ payload }) => {
       document.getElementById('cyber-single-msg')?.remove();
@@ -1004,46 +975,49 @@
     .on('broadcast', { event: 'hide_msg' }, () => {
       document.getElementById('cyber-single-msg')?.remove();
     })
-    .subscribe();
+    .subscribe((status) => {
+      console.log('Cyber Broadcast status:', status);
+    });
 
-  // 2. Single button in your Admin GUI with password prompt
-  const adminSlot = document.getElementById('cyber-msg-controls');
-  if (adminSlot) {
-    adminSlot.innerHTML = `
-      <div style="margin-top: 10px; display: flex; gap: 6px; font-family: monospace;">
-        <button id="cyber-send-btn" type="button" style="padding: 8px 14px; background: #0284c7; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">
-          Broadcast Message
-        </button>
-        <button id="cyber-hide-btn" type="button" style="padding: 8px 12px; background: #334155; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
-          Hide
-        </button>
-      </div>
-    `;
-
-    document.getElementById('cyber-send-btn').onclick = () => {
-      const entered = prompt('Enter admin password:');
-      if (entered !== PASS) {
-        if (entered !== null) alert('Wrong password.');
-        return;
-      }
-      const text = prompt('Enter message to broadcast:');
-      if (!text || !text.trim()) return;
-      channel.send({ type: 'broadcast', event: 'show_msg', payload: { text: text.trim() } });
-    };
-
-    document.getElementById('cyber-hide-btn').onclick = () => {
-      const entered = prompt('Enter admin password:');
-      if (entered !== PASS) {
-        if (entered !== null) alert('Wrong password.');
-        return;
-      }
-      channel.send({ type: 'broadcast', event: 'hide_msg', payload: {} });
-    };
+  // Render buttons inside #cyber-msg-controls if present, otherwise float at bottom-left
+  const slot = document.getElementById('cyber-msg-controls') || document.body;
+  const wrap = document.createElement('div');
+  if (slot === document.body) {
+    wrap.style.cssText = 'position: fixed; bottom: 12px; left: 12px; z-index: 999998; display: flex; gap: 6px;';
+  } else {
+    wrap.style.cssText = 'margin-top: 10px; display: flex; gap: 6px;';
   }
-})();
-</script>
 
-    
+  wrap.innerHTML = `
+    <button id="cyber-send-btn" type="button" style="padding: 6px 12px; background: rgba(15,23,42,0.85); color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; font-family: monospace; font-size: 12px; cursor: pointer;">
+      Broadcast
+    </button>
+    <button id="cyber-hide-btn" type="button" style="padding: 6px 10px; background: rgba(15,23,42,0.85); color: #94a3b8; border: 1px solid #475569; border-radius: 6px; font-family: monospace; font-size: 12px; cursor: pointer;">
+      Hide
+    </button>
+  `;
+  slot.appendChild(wrap);
+
+  document.getElementById('cyber-send-btn').onclick = () => {
+    const entered = prompt('Enter admin password:');
+    if (entered !== PASS) {
+      if (entered !== null) alert('Wrong password.');
+      return;
+    }
+    const text = prompt('Enter message to broadcast:');
+    if (!text || !text.trim()) return;
+    channel.send({ type: 'broadcast', event: 'show_msg', payload: { text: text.trim() } });
+  };
+
+  document.getElementById('cyber-hide-btn').onclick = () => {
+    const entered = prompt('Enter admin password:');
+    if (entered !== PASS) {
+      if (entered !== null) alert('Wrong password.');
+      return;
+    }
+    channel.send({ type: 'broadcast', event: 'hide_msg', payload: {} });
+  };
+})();
 </script>
 
     </body>
