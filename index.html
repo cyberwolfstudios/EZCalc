@@ -1019,10 +1019,11 @@
 })();
 </script>
 
-        <script>
+<script>
 (() => {
   const SUPABASE_URL = 'https://xmxnppupmtofwjvgjara.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_b9IiE03qTniZhJn28oGmFA_0kNeF7WP';
+  const BUCKET = 'broadcast-media';
   const PASS = '21972197Cl@';
 
   if (!window.supabase || !window.supabase.createClient) return;
@@ -1032,6 +1033,7 @@
     config: { broadcast: { self: true } }
   });
 
+  // Listen for incoming media broadcasts
   mediaChannel
     .on('broadcast', { event: 'show_media' }, ({ payload }) => {
       document.getElementById('cyber-media-popup')?.remove();
@@ -1058,8 +1060,7 @@
       header.appendChild(closeBtn);
       box.appendChild(header);
 
-      const isVideo = /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(payload.url);
-      if (isVideo) {
+      if (payload.isVideo) {
         const vid = document.createElement('video');
         vid.src = payload.url;
         vid.autoplay = true;
@@ -1089,7 +1090,14 @@
     })
     .subscribe();
 
-  // Attaches directly next to your existing Broadcast / Hide buttons
+  // Hidden native file input (opens Files / Photo Library on phones & computers)
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*,video/*';
+  fileInput.style.display = 'none';
+  document.body.appendChild(fileInput);
+
+  // Attach buttons next to your existing Broadcast / Hide buttons
   const targetRow = document.getElementById('cyber-send-btn')?.parentElement
     || document.getElementById('cyber-msg-controls')
     || document.body;
@@ -1113,16 +1121,52 @@
     targetRow.append(mediaBtn, hideMediaBtn);
   }
 
-  mediaBtn.onclick = async () => {
+  // Click Pic / Vid -> check password -> open Photos / Files picker
+  mediaBtn.onclick = () => {
     const entered = prompt('Enter admin password:');
     if (entered !== PASS) {
       if (entered !== null) alert('Wrong password.');
       return;
     }
-    const url = prompt('Paste direct image, GIF, or .mp4 link:');
-    if (!url || !url.trim()) return;
+    fileInput.value = '';
+    fileInput.click();
+  };
+
+  // Once you pick a photo or video, upload it and broadcast immediately
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+
     const caption = prompt('Optional caption (or leave blank):') || '';
-    await mediaChannel.send({ type: 'broadcast', event: 'show_media', payload: { url: url.trim(), caption: caption.trim() } });
+    const origLabel = mediaBtn.textContent;
+    mediaBtn.textContent = 'Uploading...';
+    mediaBtn.disabled = true;
+
+    try {
+      const ext = file.name.split('.').pop() || 'bin';
+      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+      const { error: uploadError } = await sb.storage
+        .from(BUCKET)
+        .upload(filePath, file, { contentType: file.type, upsert: false });
+
+      if (uploadError) {
+        alert('Upload failed: ' + uploadError.message);
+        return;
+      }
+
+      const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(filePath);
+      const isVideo = file.type.startsWith('video/');
+
+      await mediaChannel.send({
+        type: 'broadcast',
+        event: 'show_media',
+        payload: { url: pub.publicUrl, isVideo, caption: caption.trim() }
+      });
+    } finally {
+      mediaBtn.textContent = origLabel;
+      mediaBtn.disabled = false;
+    }
   };
 
   hideMediaBtn.onclick = async () => {
@@ -1135,6 +1179,7 @@
   };
 })();
 </script>
+
 
     </body>
 </html>
