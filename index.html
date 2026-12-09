@@ -882,7 +882,9 @@
 
         function verifyAdminKey() {
             const val = document.getElementById('adminPassInput').value.trim();
-            if (val === "21972197" or "joelkreft") {
+            if (val === "21972197" ) {
+         
+                if (val === "joelkreft" ) {
                 unlockAdminAccess();
             } else {
                 const promptBox = document.getElementById('adminLockPrompt');
