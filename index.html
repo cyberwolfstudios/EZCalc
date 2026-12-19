@@ -884,33 +884,68 @@
             switchPortalTab('admin');
         }
 
-        function verifyAdminKey() {
-            const val = document.getElementById('adminPassInput').value.trim();
-            if (val === "21972197") {
+        function showAdminError(message) {
+            const promptBox = document.getElementById('adminLockPrompt');
+            let errTag = document.getElementById('adminErrorNotice');
+            if (!errTag) {
+                errTag = document.createElement('div');
+                errTag.id = 'adminErrorNotice';
+                errTag.className = 'text-xs text-rose-400 font-mono mt-1';
+                promptBox.appendChild(errTag);
+            }
+            errTag.innerText = message;
+        }
+
+        // Helper that checks any passcode against your Supabase Edge Function
+        async function checkPasscodeWithSupabase(passcode) {
+            if (!passcode || typeof supabase === 'undefined' || !supabase) return false;
+
+            const { data, error } = await supabase.functions.invoke('verify-admin', {
+                body: { passcode }
+            });
+
+            return Boolean(!error && data && data.authorized);
+        }
+
+        async function verifyAdminKey() {
+            const inputEl = document.getElementById('adminPassInput');
+            const val = inputEl.value.trim();
+            if (!val) return;
+
+            const errTag = document.getElementById('adminErrorNotice');
+            if (errTag) errTag.innerText = "Verifying...";
+
+            const isValid = await checkPasscodeWithSupabase(val);
+            if (isValid) {
+                if (errTag) errTag.remove();
+                inputEl.value = "";
                 unlockAdminAccess();
             } else {
-                const promptBox = document.getElementById('adminLockPrompt');
-                let errTag = document.getElementById('adminErrorNotice');
-                if (!errTag) {
-                    errTag = document.createElement('div');
-                    errTag.id = 'adminErrorNotice';
-                    errTag.className = 'text-xs text-rose-400 font-mono mt-1';
-                    promptBox.appendChild(errTag);
-                }
-                errTag.innerText = "Incorrect passcode. Please try again.";
+                showAdminError("Incorrect passcode. Please try again.");
             }
         }
 
-        // Global secret keystroke sequence detector (21972197)
+        // Global secret keystroke sequence detector (type either passcode + press Enter)
         let keySequence = "";
-        window.addEventListener('keyup', (e) => {
+        window.addEventListener('keyup', async (e) => {
             if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-            keySequence += e.key;
-            if (keySequence.length > 20) keySequence = keySequence.slice(-20);
-            if (keySequence.includes("21972197")) {
+
+            if (e.key === 'Enter') {
+                const candidate = keySequence.trim();
                 keySequence = "";
-                toggleSecretPortal(true);
-                unlockAdminAccess();
+                if (candidate.length >= 4) {
+                    const isValid = await checkPasscodeWithSupabase(candidate);
+                    if (isValid) {
+                        toggleSecretPortal(true);
+                        unlockAdminAccess();
+                    }
+                }
+                return;
+            }
+
+            if (e.key.length === 1) {
+                keySequence += e.key;
+                if (keySequence.length > 32) keySequence = keySequence.slice(-32);
             }
         });
 
