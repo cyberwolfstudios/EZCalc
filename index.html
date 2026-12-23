@@ -824,11 +824,11 @@
         const adminSec = document.getElementById("adminSection");
    const moreSec = document.getElementById("moreSection");
         const arcadeBtn = document.getElementById("tabArcadeBtn");
-        const tabmoreBtn = document.getElementById("more");
+        const moreBtn = document.getElementById("more");
         const adminBtn = document.getElementById("tabAdminBtn");
       const authBtn = document.getElementById("tabAuthBtn");
 
-        if (!arcadeSec || !authSec || !adminSec || !arcadeBtn || !authBtn || !adminBtn) {
+        if (!arcadeSec || !authSec || !adminSec || !arcadeBtn || !authBtn || !adminBtn || !moreBtn ||
             return;
         }
 
@@ -838,7 +838,8 @@
         authSec.classList.remove("flex");
         adminSec.classList.add("hidden");
         adminSec.classList.remove("flex");
-
+        moreSec.classList.add("hidden");
+        moreSec.classList.remove("flex");
         const defaultBtnClass =
             "px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition border border-slate-700 flex items-center gap-2 cursor-pointer";
         const activeBtnClass =
@@ -847,7 +848,7 @@
         arcadeBtn.className = defaultBtnClass;
         authBtn.className = defaultBtnClass;
         adminBtn.className = defaultBtnClass;
-
+        moreBtn.className = defaultBtnClass;
         if (tab === "arcade") {
             arcadeSec.classList.remove("hidden");
             arcadeSec.classList.add("flex");
@@ -856,6 +857,10 @@
             authSec.classList.remove("hidden");
             authSec.classList.add("flex");
             authBtn.className = activeBtnClass;
+        } else if (tab === "more") {
+            moreSec.classList.remove("hidden");
+            moreSec.classList.add("flex");
+            moreBtn.className = activeBtnClass;
         } else if (tab === "admin") {
             adminSec.classList.remove("hidden");
             adminSec.classList.add("flex");
