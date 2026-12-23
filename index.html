@@ -281,8 +281,15 @@
             <!-- extra selection area -->
         
                   
+              
+        </div>
+       <div id="moreSection" class="hidden flex-col gap-4 max-w-md mx-auto my-auto w-full">
+                <div class="bg-slate-900 border border-slate-800/90 rounded-2xl p-6 shadow-2xl edge-glow">
+                    <!-- put games here -->
+
+
                 </div>
-            <div id="authSection" class="hidden flex-col gap-4 max-w-md mx-auto my-auto w-full">
+      <div id="authSection" class="hidden flex-col gap-4 max-w-md mx-auto my-auto w-full">
                 <div class="bg-slate-900 border border-slate-800/90 rounded-2xl p-6 shadow-2xl edge-glow">
                     
                     <!-- Unauthenticated View -->
@@ -828,7 +835,7 @@
         const adminBtn = document.getElementById("tabAdminBtn");
       const authBtn = document.getElementById("tabAuthBtn");
 
-        if (!arcadeSec || !authSec || !adminSec || !arcadeBtn || !authBtn || !adminBtn || !moreBtn ||
+        if (!arcadeSec || !authSec || !adminSec || !arcadeBtn || !authBtn || !adminBtn || !moreBtn || !moreSec) {
             return;
         }
 
